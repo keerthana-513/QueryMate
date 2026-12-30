@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Chart from "./chart";
+import Insight from "./insight";
 import result from "../../../eval/result.json";
 
 type Answer = {
@@ -105,6 +106,7 @@ export default function Dashboard() {
           {answer?.error && <p className="text-[#f87171]">{answer.error}</p>}
           {answer && !answer.error && <p>{answer.explanation}</p>}
           {!!answer?.retries && <p className="text-sm">SQL fixed after {answer.retries} retry(s).</p>}
+          {rows.length > 0 && <Insight question={history[0]} columns={columns} rows={rows} />}
         </section>
 
         <div className="grid gap-3 lg:grid-cols-2">
