@@ -13,6 +13,7 @@ Question: ${question}`;
     `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
     {
       method: "POST",
+      signal: AbortSignal.timeout(30000), // give up after 30 seconds
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",

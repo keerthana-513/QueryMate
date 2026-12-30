@@ -1,72 +1,41 @@
-"use client";
-import { useState } from "react";
+import Link from "next/link";
 
-type Answer = {
-  error?: string;
-  sql?: string;
-  explanation?: string;
-  columns?: string[];
-  rows?: unknown[][];
-};
+const features = [
+  ["Safe by design", "Read-only queries only."],
+  ["Self-correcting", "Fixes its own SQL errors."],
+  ["Measured", "Tested with an eval set."],
+];
 
-// temporary test screen; the dashboard design comes in a later step
-export default function Home() {
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function ask() {
-    if (!question.trim() || loading) return;
-    setLoading(true);
-    setAnswer(null);
-    try {
-      const res = await fetch("/api/ask", { method: "POST", body: JSON.stringify({ question }) });
-      setAnswer(await res.json());
-    } catch {
-      setAnswer({ error: "Network error. Try again." });
-    }
-    setLoading(false);
-  }
-
+export default function Landing() {
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-4">
-      <h1 className="text-2xl font-bold">QueryMate</h1>
-      <div className="flex gap-2">
-        <input
-          className="min-w-0 flex-1 rounded-[10px] border border-line bg-black p-3"
-          placeholder="Which city has the highest sales?"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && ask()}
-        />
-        <button className="rounded-[10px] bg-primary px-5" onClick={ask} disabled={loading}>
-          Run
-        </button>
-      </div>
+    <main className="mx-auto max-w-3xl p-4 text-center">
+      <header className="flex items-center justify-between">
+        <b>QueryMate</b>
+        <Link href="/login" className="pill">Log in</Link>
+      </header>
 
-      {loading && <p>Thinking...</p>}
-      {answer?.error && <p className="text-[#f87171]">{answer.error}</p>}
-      {answer?.sql && (
-        <pre className="overflow-x-auto rounded-xl border border-line bg-black p-4">{answer.sql}</pre>
-      )}
-      {answer?.explanation && <p>{answer.explanation}</p>}
-      {answer?.rows?.length === 0 && <p>No rows found.</p>}
-      {!!answer?.rows?.length && (
-        <div className="overflow-x-auto rounded-xl border border-line bg-black">
-          <table className="w-full text-left">
-            <thead>
-              <tr>{answer.columns?.map((c, i) => <th key={i} className="p-3">{c}</th>)}</tr>
-            </thead>
-            <tbody>
-              {answer.rows.map((row, i) => (
-                <tr key={i} className="border-t border-line">
-                  {row.map((cell, j) => <td key={j} className="p-3">{String(cell ?? "-")}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <h1 className="mt-16 text-4xl font-bold sm:text-5xl">Ask your data.<br />Skip the SQL.</h1>
+      <p className="mx-auto my-6 max-w-sm">
+        Type a question in plain English. Get the query, the table and the chart.
+      </p>
+      <Link href="/login" className="pill">Get started</Link>
+
+      <pre className="card mt-10 overflow-x-auto text-left text-sm">{`> Which city has the highest sales?
+SELECT c.city, SUM(i.quantity * i.unit_price) AS sales
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+JOIN order_items i ON i.order_id = o.id
+WHERE o.status = 'delivered'
+GROUP BY c.city ORDER BY sales DESC LIMIT 1;`}</pre>
+
+      <div className="mt-3 grid gap-3 text-left sm:grid-cols-3">
+        {features.map(([title, text]) => (
+          <div key={title} className="card">
+            <b>{title}</b>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
     </main>
   );
 }
