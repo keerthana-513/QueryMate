@@ -21,7 +21,7 @@ for (const [question, sql] of questions) {
     throw new Error("API error, check the dev server terminal. Score not saved.");
   }
 
-  const ok = res.ok && sameResult(expected, answer.rows);
+  const ok = res.ok && !!answer.rows && sameResult(expected, answer.rows);
   if (ok) pass++;
   else failed.push({ question, sql: answer.sql ?? "" });
   console.log(ok ? "PASS" : "FAIL", question);

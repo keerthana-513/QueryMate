@@ -22,6 +22,10 @@ export async function POST(request: Request) {
       // retry database errors only; blocked queries are never retried
       (error) => error instanceof pg.DatabaseError,
     );
+    // unclear question: ask the user back instead of guessing
+    if (!result && answer.clarify) {
+      return Response.json({ clarify: answer.clarify, options: answer.options ?? [] });
+    }
     if (!result) return Response.json({ error: answer.explanation }, { status: 400 });
 
     return Response.json({ ...answer, ...result });

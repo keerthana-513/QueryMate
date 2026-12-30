@@ -13,6 +13,8 @@ type Answer = {
   rows?: unknown[][];
   truncated?: boolean;
   retries?: number;
+  clarify?: string;
+  options?: string[];
 };
 
 const samples = ["Top 5 customers", "Monthly sales", "Sales by city"];
@@ -105,6 +107,17 @@ export default function Dashboard() {
           {!loading && !answer && <p>Ask a question to see the answer.</p>}
           {answer?.error && <p className="text-[#f87171]">{answer.error}</p>}
           {answer && !answer.error && <p>{answer.explanation}</p>}
+          {answer?.clarify && (
+            <div className="space-y-2">
+              <p>{answer.clarify}</p>
+              <div className="flex flex-wrap gap-2">
+                {answer.options?.map((option) => (
+                  // ask again with the chosen meaning added to the question
+                  <button key={option} className="btn" onClick={() => ask(`${history[0]} (${option})`)}>{option}</button>
+                ))}
+              </div>
+            </div>
+          )}
           {!!answer?.retries && <p className="text-sm">SQL fixed after {answer.retries} retry(s).</p>}
           {rows.length > 0 && <Insight question={history[0]} columns={columns} rows={rows} />}
         </section>

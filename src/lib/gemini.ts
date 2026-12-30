@@ -14,6 +14,8 @@ Notes: orders.status is 'delivered' or 'cancelled'. Sales = quantity * unit_pric
 For monthly results, return the month as text: to_char(order_date, 'YYYY-MM').
 Write one SELECT query for the question. Explain it in one simple sentence.
 If the schema cannot answer it, or it asks to change data, return an empty sql and say why.
+If the question can mean different things (example: "best customers" could be by sales or by order count), return an empty sql, put a short question in clarify and 2 or 3 choices in options.
+Do not ask when the meaning is clear. "Top" customers or products means by sales.
 Question: ${question}${fix}`;
 
   const res = await fetch(
@@ -34,7 +36,12 @@ Question: ${question}${fix}`;
               mimeType: "APPLICATION_JSON",
               schema: {
                 type: "object",
-                properties: { sql: { type: "string" }, explanation: { type: "string" } },
+                properties: {
+                  sql: { type: "string" },
+                  explanation: { type: "string" },
+                  clarify: { type: "string" },
+                  options: { type: "array", items: { type: "string" } },
+                },
                 required: ["sql", "explanation"],
               },
             },
@@ -49,5 +56,7 @@ Question: ${question}${fix}`;
   return JSON.parse(data.candidates[0].content.parts[0].text) as {
     sql: string;
     explanation: string;
+    clarify?: string;
+    options?: string[];
   };
 }

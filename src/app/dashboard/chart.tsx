@@ -9,7 +9,7 @@ export default function Chart({ columns, rows }: { columns: string[]; rows: unkn
   // same axes and tooltip for both chart types
   const common = (
     <>
-      <XAxis dataKey="name" stroke="#fff" fontSize={12} />
+      <XAxis dataKey="name" stroke="#fff" fontSize={12} interval={0} angle={-35} textAnchor="end" height={70} />
       <YAxis stroke="#fff" fontSize={12} />
       <Tooltip contentStyle={{ background: "#000", borderColor: "#262626" }} cursor={{ fill: "#161616" }} />
     </>

@@ -1,5 +1,5 @@
 export type Failed = { sql: string; error: string };
-type Attempt = { sql: string; explanation: string };
+type Attempt = { sql: string; explanation: string; clarify?: string; options?: string[] };
 
 // generate SQL, run it; if the database rejects it, send the error back and try again
 export async function withRetry<T>(
