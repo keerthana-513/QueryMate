@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import result from "../../../eval/result.json";
 
 type Answer = {
   error?: string;
@@ -9,6 +10,7 @@ type Answer = {
   columns?: string[];
   rows?: unknown[][];
   truncated?: boolean;
+  retries?: number;
 };
 
 const samples = ["Top 5 customers", "Monthly sales", "Sales by city"];
@@ -31,7 +33,7 @@ export default function Dashboard() {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
-  const [seconds, setSeconds] = useState<number | null>(null);
+  const [times, setTimes] = useState<number[]>([]); // seconds per query
 
   async function ask(text = question) {
     if (!text.trim() || loading) return;
@@ -45,17 +47,19 @@ export default function Dashboard() {
     } catch {
       setAnswer({ error: "Network error. Try again." });
     }
-    setSeconds((Date.now() - start) / 1000);
+    const taken = (Date.now() - start) / 1000;
+    setTimes((old) => [...old, taken]);
     setHistory((old) => [text, ...old]);
     setLoading(false);
   }
 
   const columns = answer?.columns ?? [];
   const rows = answer?.rows ?? [];
+  const average = times.reduce((sum, t) => sum + t, 0) / times.length;
   const stats = [
-    ["Accuracy", "--%"], // filled after the eval step
-    ["Queries this session", String(history.length)],
-    ["Last response time", seconds === null ? "-- s" : `${seconds.toFixed(1)} s`],
+    ["Accuracy", `${result.accuracy ?? "--"}%`], // from the last eval run
+    ["Total queries", String(history.length)], // this session
+    ["Avg response time", times.length ? `${average.toFixed(1)} s` : "-- s"],
   ];
 
   return (
@@ -94,17 +98,24 @@ export default function Dashboard() {
         </div>
 
         <section className="card">
-          <b>Answer</b>
+          <b>Answer + Insights</b>
           {loading && <p>Thinking...</p>}
           {!loading && !answer && <p>Ask a question to see the answer.</p>}
           {answer?.error && <p className="text-[#f87171]">{answer.error}</p>}
           {answer && !answer.error && <p>{answer.explanation}</p>}
+          {!!answer?.retries && <p className="text-sm">SQL fixed after {answer.retries} retry(s).</p>}
         </section>
 
         <div className="grid gap-3 lg:grid-cols-2">
           <section className="card">
-            <b>Chart</b>
-            <p>Charts come in Phase 2.</p>
+            <b>Chart (sample)</b>
+            {/* placeholder bars; key makes them grow again on each query */}
+            <div key={history.length} className="my-3 flex h-28 items-end justify-around">
+              {[100, 75, 62, 46, 30].map((height) => (
+                <div key={height} className="bar w-9 bg-[#3b82f6]" style={{ height: `${height}%` }} />
+              ))}
+            </div>
+            <p className="text-sm">Real charts come in Phase 2.</p>
           </section>
           <section className="card space-y-2">
             <b>SQL</b>
@@ -154,12 +165,12 @@ export default function Dashboard() {
           </section>
           <section id="eval" className="card">
             <b>Eval</b>
-            <p>Test questions: --</p>
-            <p><span className="text-[#4ade80]">Pass: --</span> <span className="text-[#f87171]">Fail: --</span></p>
+            <p>Test questions: {result.total ?? "--"}</p>
+            <p><span className="text-[#4ade80]">Pass: {result.pass ?? "--"}</span> <span className="text-[#f87171]">Fail: {result.fail ?? "--"}</span></p>
           </section>
           <section id="about" className="card">
             <b>About</b>
-            <p>English to SQL data analyst.</p>
+            <p>Architecture diagram: coming with the README.</p>
             <a className="underline" href="https://github.com/keerthana-513/QueryMate">GitHub</a>
           </section>
         </div>

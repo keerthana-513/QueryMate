@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function Login() {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-4 rounded-3xl border border-line bg-black p-8">
+      <div className="w-full max-w-md space-y-4 glow rounded-3xl p-8">
         <b>QueryMate</b>
         <h1 className="text-5xl font-black">Welcome<br />back.</h1>
         <label className="block text-sm">Email

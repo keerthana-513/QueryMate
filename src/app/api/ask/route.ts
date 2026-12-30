@@ -1,6 +1,8 @@
+import pg from "pg";
 import { getSchema, runQuery } from "@/lib/db";
 import { BlockedError } from "@/lib/guard";
 import { generateSql } from "@/lib/gemini";
+import { withRetry } from "@/lib/retry";
 
 export async function POST(request: Request) {
   let sql = "";
@@ -10,11 +12,19 @@ export async function POST(request: Request) {
       return Response.json({ error: "Type a question (max 500 characters)." }, { status: 400 });
     }
 
-    const answer = await generateSql(question, await getSchema());
-    sql = answer.sql;
-    if (!sql) return Response.json({ error: answer.explanation }, { status: 400 });
+    const schema = await getSchema();
+    const { result, ...answer } = await withRetry(
+      (failed) => generateSql(question, schema, failed),
+      (query) => {
+        sql = query; // remember it for the error reply
+        return runQuery(query);
+      },
+      // retry database errors only; blocked queries are never retried
+      (error) => error instanceof pg.DatabaseError,
+    );
+    if (!result) return Response.json({ error: answer.explanation }, { status: 400 });
 
-    return Response.json({ ...answer, ...(await runQuery(sql)) });
+    return Response.json({ ...answer, ...result });
   } catch (error) {
     console.error(error); // full error shows in the terminal
     if (error instanceof BlockedError) {

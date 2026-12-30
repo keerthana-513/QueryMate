@@ -1,13 +1,19 @@
+import type { Failed } from "./retry";
+
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
-export async function generateSql(question: string, schema: string) {
+export async function generateSql(question: string, schema: string, failed?: Failed) {
+  // on a retry, show the model its wrong query and the database error
+  const fix = failed
+    ? `\nYour last query failed. Fix it.\nQuery: ${failed.sql}\nError: ${failed.error}`
+    : "";
   const prompt = `You write PostgreSQL queries.
 Schema:
 ${schema}
 Notes: orders.status is 'delivered' or 'cancelled'. Sales = quantity * unit_price of delivered orders.
 Write one SELECT query for the question. Explain it in one simple sentence.
 If the schema cannot answer it, or it asks to change data, return an empty sql and say why.
-Question: ${question}`;
+Question: ${question}${fix}`;
 
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,

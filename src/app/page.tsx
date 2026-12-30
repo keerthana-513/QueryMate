@@ -20,13 +20,13 @@ export default function Landing() {
       </p>
       <Link href="/login" className="pill">Get started</Link>
 
-      <pre className="card mt-10 overflow-x-auto text-left text-sm">{`> Which city has the highest sales?
+      <pre className="card mt-10 overflow-x-auto text-left text-sm"><code className="typing block">{`> Which city has the highest sales?
 SELECT c.city, SUM(i.quantity * i.unit_price) AS sales
 FROM customers c
 JOIN orders o ON o.customer_id = c.id
 JOIN order_items i ON i.order_id = o.id
 WHERE o.status = 'delivered'
-GROUP BY c.city ORDER BY sales DESC LIMIT 1;`}</pre>
+GROUP BY c.city ORDER BY sales DESC LIMIT 1;`}</code></pre>
 
       <div className="mt-3 grid gap-3 text-left sm:grid-cols-3">
         {features.map(([title, text]) => (
