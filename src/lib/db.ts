@@ -40,3 +40,25 @@ export async function runQuery(sql: string) {
     client.release();
   }
 }
+
+export type Table = { name: string; columns: { name: string; type: string }[]; rows: unknown[][] };
+
+// for the Schema page: every table, its column types and 5 sample rows
+export async function exploreSchema(): Promise<Table[]> {
+  if (!connectionString) throw new Error("DATABASE_URL_READONLY missing in .env.local");
+  const { rows } = await pool.query(`
+    SELECT table_name, column_name, data_type
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+    ORDER BY table_name, ordinal_position`);
+
+  const names = [...new Set<string>(rows.map((r) => r.table_name))];
+  return Promise.all(
+    names.map(async (name) => {
+      // table names come from the database itself, and are still quoted to be safe
+      const sample = await pool.query({ text: `SELECT * FROM ${pg.escapeIdentifier(name)} LIMIT 5`, rowMode: "array" });
+      const columns = rows.filter((r) => r.table_name === name).map((r) => ({ name: r.column_name, type: r.data_type }));
+      return { name, columns, rows: sample.rows as unknown[][] };
+    }),
+  );
+}

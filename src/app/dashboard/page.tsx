@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { load, save, toggle } from "@/lib/store";
 import Chart from "./chart";
 import Insight from "./insight";
+import Schema from "./schema";
 import result from "../../../eval/result.json";
 
 type Answer = {
@@ -206,15 +207,7 @@ export default function Dashboard() {
             ))}
           </section>
         )}
-        {view === "Schema" && (
-          <section className="card">
-            <b>Schema</b>
-            <p>customers: id, name, city</p>
-            <p>products: id, name, category, price</p>
-            <p>orders: id, customer_id, order_date, status</p>
-            <p>order_items: id, order_id, product_id, quantity, unit_price</p>
-          </section>
-        )}
+        {view === "Schema" && <Schema />}
         {view === "Eval" && (
           <section className="card">
             <b>Eval</b>
