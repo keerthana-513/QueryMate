@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import Chart from "./chart";
 import result from "../../../eval/result.json";
 
 type Answer = {
@@ -108,14 +109,8 @@ export default function Dashboard() {
 
         <div className="grid gap-3 lg:grid-cols-2">
           <section className="card">
-            <b>Chart (sample)</b>
-            {/* placeholder bars; key makes them grow again on each query */}
-            <div key={history.length} className="my-3 flex h-28 items-end justify-around">
-              {[100, 75, 62, 46, 30].map((height) => (
-                <div key={height} className="bar w-9 bg-[#3b82f6]" style={{ height: `${height}%` }} />
-              ))}
-            </div>
-            <p className="text-sm">Real charts come in Phase 2.</p>
+            <b>Chart</b>
+            <Chart columns={columns} rows={rows} />
           </section>
           <section className="card space-y-2">
             <b>SQL</b>
