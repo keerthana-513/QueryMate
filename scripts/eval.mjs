@@ -8,11 +8,23 @@ pg.types.setTypeParser(1082, (value) => value); // dates as text, like the app
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL_READONLY });
 await client.connect();
 
+// the API needs a login now, so log in as the demo user first
+const cookies = (res) => res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+const csrf = await fetch("http://localhost:3000/api/auth/csrf");
+const { csrfToken } = await csrf.json();
+const login = await fetch("http://localhost:3000/api/auth/callback/demo", {
+  method: "POST",
+  redirect: "manual",
+  headers: { cookie: cookies(csrf) },
+  body: new URLSearchParams({ csrfToken }),
+});
+const cookie = cookies(login);
+
 let pass = 0;
 const failed = [];
 for (const [question, sql] of questions) {
   const expected = (await client.query({ text: sql, rowMode: "array" })).rows;
-  const res = await fetch("http://localhost:3000/api/ask", { method: "POST", body: JSON.stringify({ question }) });
+  const res = await fetch("http://localhost:3000/api/ask", { method: "POST", headers: { cookie }, body: JSON.stringify({ question }) });
   const answer = await res.json();
 
   // 500 without SQL = API problem (like rate limit), not a wrong answer

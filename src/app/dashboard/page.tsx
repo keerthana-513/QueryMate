@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { load, save, toggle } from "@/lib/store";
 import Chart from "./chart";
@@ -96,7 +96,7 @@ export default function Dashboard() {
         {sections.map((s) => (
           <button key={s} className={s === view ? "font-bold underline" : ""} onClick={() => setView(s)}>{s}</button>
         ))}
-        <Link href="/login" className="btn md:mt-auto md:w-full">Log out</Link>
+        <button className="btn md:mt-auto md:w-full" onClick={() => signOut({ redirectTo: "/login" })}>Log out</button>
       </aside>
 
       <main className="min-w-0 flex-1 space-y-3 p-4">
