@@ -8,6 +8,7 @@ type Answer = {
   explanation?: string;
   columns?: string[];
   rows?: unknown[][];
+  truncated?: boolean;
 };
 
 const samples = ["Top 5 customers", "Monthly sales", "Sales by city"];
@@ -116,6 +117,7 @@ export default function Dashboard() {
         <section className="card space-y-2">
           <b>Result table</b>
           {!rows.length && <p>No rows to show.</p>}
+          {answer?.truncated && <p>Showing the first 100 rows.</p>}
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>

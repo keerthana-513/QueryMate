@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:seed": "node --env-file=.env.local scripts/seed.mjs"
+    "db:seed": "node --env-file=.env.local scripts/seed.mjs",
+    "db:readonly": "node --env-file=.env.local scripts/readonly-user.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "next": "16.5.3",

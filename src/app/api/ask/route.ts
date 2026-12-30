@@ -1,4 +1,5 @@
 import { getSchema, runQuery } from "@/lib/db";
+import { BlockedError } from "@/lib/guard";
 import { generateSql } from "@/lib/gemini";
 
 export async function POST(request: Request) {
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
     return Response.json({ ...answer, ...(await runQuery(sql)) });
   } catch (error) {
     console.error(error); // full error shows in the terminal
+    if (error instanceof BlockedError) {
+      return Response.json({ error: `Blocked: ${error.message}`, sql }, { status: 400 });
+    }
     const message = sql ? "The query failed. Try rewording." : "Something went wrong. Try again.";
     return Response.json({ error: message, sql }, { status: 500 });
   }
