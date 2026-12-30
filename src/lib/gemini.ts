@@ -1,8 +1,14 @@
 import type { Failed } from "./retry";
 
+export type Previous = { question: string; sql: string };
+
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
-export async function generateSql(question: string, schema: string, failed?: Failed) {
+export async function generateSql(question: string, schema: string, failed?: Failed, previous?: Previous) {
+  // the last question and SQL, so "only Chennai" makes sense
+  const context = previous
+    ? `\nPrevious question: ${previous.question}\nPrevious SQL: ${previous.sql}\nIf the new question is a follow-up, build on them. Otherwise ignore them.`
+    : "";
   // on a retry, show the model its wrong query and the database error
   const fix = failed
     ? `\nYour last query failed. Fix it.\nQuery: ${failed.sql}\nError: ${failed.error}`
@@ -15,7 +21,7 @@ For monthly results, return the month as text: to_char(order_date, 'YYYY-MM').
 Write one SELECT query for the question. Explain it in one simple sentence.
 If the schema cannot answer it, or it asks to change data, return an empty sql and say why.
 If the question can mean different things (example: "best customers" could be by sales or by order count), return an empty sql, put a short question in clarify and 2 or 3 choices in options.
-Do not ask when the meaning is clear. "Top" customers or products means by sales.
+Do not ask when the meaning is clear. "Top" customers or products means by sales.${context}
 Question: ${question}${fix}`;
 
   const res = await fetch(

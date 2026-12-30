@@ -7,14 +7,20 @@ import { withRetry } from "@/lib/retry";
 export async function POST(request: Request) {
   let sql = "";
   try {
-    const { question } = await request.json();
+    const { question, previous } = await request.json();
     if (typeof question !== "string" || !question.trim() || question.length > 500) {
       return Response.json({ error: "Type a question (max 500 characters)." }, { status: 400 });
     }
 
+    // previous comes from the browser, so check its type and size
+    const context =
+      typeof previous?.question === "string" && typeof previous?.sql === "string"
+        ? { question: previous.question.slice(0, 500), sql: previous.sql.slice(0, 2000) }
+        : undefined;
+
     const schema = await getSchema();
     const { result, ...answer } = await withRetry(
-      (failed) => generateSql(question, schema, failed),
+      (failed) => generateSql(question, schema, failed, context),
       (query) => {
         sql = query; // remember it for the error reply
         return runQuery(query);

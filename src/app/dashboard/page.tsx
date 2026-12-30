@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { load, save, toggle } from "@/lib/store";
 import Chart from "./chart";
 import Insight from "./insight";
 import result from "../../../eval/result.json";
@@ -37,23 +38,44 @@ export default function Dashboard() {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
+  const [previous, setPrevious] = useState<{ question: string; sql: string } | null>(null);
+  const [view, setView] = useState("Ask"); // which sidebar section is open
+  const [favourites, setFavourites] = useState<string[]>([]);
   const [times, setTimes] = useState<number[]>([]); // seconds per query
 
+  // localStorage exists only in the browser, so read it after the page loads
+  useEffect(() => {
+    setHistory(load("history"));
+    setFavourites(load("favourites"));
+  }, []);
+
+  function star(q: string) {
+    const next = toggle(favourites, q);
+    setFavourites(next);
+    save("favourites", next);
+  }
+
   async function ask(text = question) {
+    setView("Ask"); // a click in History comes back here
     if (!text.trim() || loading) return;
     setQuestion(text);
     setLoading(true);
     setAnswer(null);
     const start = Date.now();
     try {
-      const res = await fetch("/api/ask", { method: "POST", body: JSON.stringify({ question: text }) });
-      setAnswer(await res.json());
+      const res = await fetch("/api/ask", { method: "POST", body: JSON.stringify({ question: text, previous }) });
+      const data: Answer = await res.json();
+      setAnswer(data);
+      // remember only questions that worked
+      if (res.ok && data.sql) setPrevious({ question: text, sql: data.sql });
     } catch {
       setAnswer({ error: "Network error. Try again." });
     }
     const taken = (Date.now() - start) / 1000;
     setTimes((old) => [...old, taken]);
-    setHistory((old) => [text, ...old]);
+    const next = [text, ...history].slice(0, 50); // keep the last 50
+    setHistory(next);
+    save("history", next);
     setLoading(false);
   }
 
@@ -62,7 +84,7 @@ export default function Dashboard() {
   const average = times.reduce((sum, t) => sum + t, 0) / times.length;
   const stats = [
     ["Accuracy", `${result.accuracy ?? "--"}%`], // from the last eval run
-    ["Total queries", String(history.length)], // this session
+    ["Total queries", String(history.length)], // last 50, this browser
     ["Avg response time", times.length ? `${average.toFixed(1)} s` : "-- s"],
   ];
 
@@ -70,12 +92,17 @@ export default function Dashboard() {
     <div className="md:flex">
       <aside className="flex flex-wrap items-center gap-4 border-line bg-black p-4 md:sticky md:top-0 md:h-screen md:w-40 md:flex-col md:items-start md:border-r">
         <b>QueryMate</b>
-        {sections.map((s) => <a key={s} href={`#${s.toLowerCase()}`}>{s}</a>)}
+        {sections.map((s) => (
+          <button key={s} className={s === view ? "font-bold underline" : ""} onClick={() => setView(s)}>{s}</button>
+        ))}
         <Link href="/login" className="btn md:mt-auto md:w-full">Log out</Link>
       </aside>
 
       <main className="min-w-0 flex-1 space-y-3 p-4">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <h1 className="text-2xl font-bold">{view === "Ask" ? "Dashboard" : view}</h1>
+
+        {/* hidden, not removed, so the answer stays when you switch back */}
+        <div className={view === "Ask" ? "space-y-3" : "hidden"}>
 
         <section id="ask" className="card space-y-3">
           <b>Ask</b>
@@ -85,6 +112,12 @@ export default function Dashboard() {
               onKeyDown={(e) => e.key === "Enter" && ask()} />
             <button className="btn border-primary bg-primary" onClick={() => ask()} disabled={loading}>Run</button>
           </div>
+          {previous && (
+            <p className="text-sm">
+              Follow-up on: {previous.question}{" "}
+              <button className="underline" onClick={() => setPrevious(null)}>New topic</button>
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             {samples.map((s) => (
               <button key={s} className="btn" onClick={() => ask(s)} disabled={loading}>{s}</button>
@@ -158,32 +191,44 @@ export default function Dashboard() {
           </button>
         </section>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <section id="history" className="card">
+        </div>
+
+        {view === "History" && (
+          <section className="card">
             <b>History</b>
-            {!history.length && <p>Nothing yet.</p>}
-            {history.slice(0, 5).map((q, i) => (
-              <button key={i} className="block text-left" onClick={() => ask(q)}>{q}</button>
+            {!history.length && !favourites.length && <p>Nothing yet.</p>}
+            {/* favourites first, then recent questions without repeats */}
+            {[...new Set([...favourites, ...history])].map((q) => (
+              <div key={q} className="flex gap-2">
+                <button aria-label="Save favourite" onClick={() => star(q)}>{favourites.includes(q) ? "★" : "☆"}</button>
+                <button className="text-left" onClick={() => ask(q)}>{q}</button>
+              </div>
             ))}
           </section>
-          <section id="schema" className="card">
+        )}
+        {view === "Schema" && (
+          <section className="card">
             <b>Schema</b>
             <p>customers: id, name, city</p>
             <p>products: id, name, category, price</p>
             <p>orders: id, customer_id, order_date, status</p>
             <p>order_items: id, order_id, product_id, quantity, unit_price</p>
           </section>
-          <section id="eval" className="card">
+        )}
+        {view === "Eval" && (
+          <section className="card">
             <b>Eval</b>
             <p>Test questions: {result.total ?? "--"}</p>
             <p><span className="text-[#4ade80]">Pass: {result.pass ?? "--"}</span> <span className="text-[#f87171]">Fail: {result.fail ?? "--"}</span></p>
           </section>
-          <section id="about" className="card">
+        )}
+        {view === "About" && (
+          <section className="card">
             <b>About</b>
             <p>Architecture diagram: coming with the README.</p>
             <a className="underline" href="https://github.com/keerthana-513/QueryMate">GitHub</a>
           </section>
-        </div>
+        )}
       </main>
     </div>
   );
