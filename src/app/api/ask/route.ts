@@ -1,4 +1,6 @@
 import pg from "pg";
+import { auth } from "@/auth";
+import { getUpload } from "@/lib/uploads";
 import { getSchema, runQuery } from "@/lib/db";
 import { BlockedError } from "@/lib/guard";
 import { generateSql } from "@/lib/gemini";
@@ -7,7 +9,7 @@ import { withRetry } from "@/lib/retry";
 export async function POST(request: Request) {
   let sql = "";
   try {
-    const { question, previous } = await request.json();
+    const { question, previous, mine } = await request.json();
     if (typeof question !== "string" || !question.trim() || question.length > 500) {
       return Response.json({ error: "Type a question (max 500 characters)." }, { status: 400 });
     }
@@ -18,12 +20,19 @@ export async function POST(request: Request) {
         ? { question: previous.question.slice(0, 500), sql: previous.sql.slice(0, 2000) }
         : undefined;
 
-    const schema = await getSchema();
+    // "mine" = ask about the uploaded file. The owner comes from the login, never from the browser
+    const owner = mine ? (await auth())?.user?.id : undefined;
+    const upload = owner ? await getUpload(owner) : null;
+    if (mine && !upload) return Response.json({ error: "Upload a CSV file first." }, { status: 400 });
+
+    const schema = upload
+      ? `my_data(${upload.columns.map((c) => `${c.name} ${c.type}`).join(", ")})`
+      : await getSchema();
     const { result, ...answer } = await withRetry(
       (failed) => generateSql(question, schema, failed, context),
       (query) => {
         sql = query; // remember it for the error reply
-        return runQuery(query);
+        return runQuery(query, upload ?? undefined);
       },
       // retry database errors only; blocked queries are never retried
       (error) => error instanceof pg.DatabaseError,

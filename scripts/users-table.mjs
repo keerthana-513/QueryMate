@@ -12,6 +12,12 @@ await client.query(`CREATE TABLE IF NOT EXISTS app.users (
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL
 )`);
+await client.query(`CREATE TABLE IF NOT EXISTS app.uploads (
+  owner TEXT PRIMARY KEY,
+  file TEXT NOT NULL,
+  columns JSONB NOT NULL,
+  rows JSONB NOT NULL
+)`);
 await client.end();
 
 if (!readFileSync(".env.local", "utf8").includes("AUTH_SECRET=")) {

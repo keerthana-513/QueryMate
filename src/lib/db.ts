@@ -1,4 +1,5 @@
 import pg from "pg";
+import type { Upload } from "./uploads";
 import { cleanSql } from "./guard";
 
 // keep DATE as "2026-01-05" text (no timezone shift)
@@ -20,12 +21,21 @@ export async function getSchema(): Promise<string> {
   return rows.map((r) => `${r.table_name}(${r.columns})`).join("\n");
 }
 
-export async function runQuery(sql: string) {
+export async function runQuery(sql: string, upload?: Upload) {
   // row limit: ask for 101 so we know if there were more than 100
   const limited = `SELECT * FROM (\n${cleanSql(sql)}\n) AS q LIMIT 101`;
   const client = await pool.connect();
   try {
-    await client.query("BEGIN READ ONLY"); // writes fail
+    await client.query("BEGIN");
+    if (upload) {
+      // the user's file becomes a temporary table that only this transaction can see
+      const columns = upload.columns.map((c) => `"${c.name}" ${c.type}`).join(", ");
+      await client.query(`CREATE TEMP TABLE my_data (${columns}) ON COMMIT DROP`);
+      await client.query("INSERT INTO my_data SELECT * FROM json_populate_recordset(NULL::my_data, $1)", [
+        JSON.stringify(upload.rows),
+      ]);
+    }
+    await client.query("SET TRANSACTION READ ONLY"); // writes fail from here
     await client.query("SET LOCAL statement_timeout = 5000"); // 5 seconds
     // "extended" mode allows only one statement per call
     const config = { text: limited, rowMode: "array" as const, queryMode: "extended" };

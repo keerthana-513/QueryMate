@@ -6,6 +6,17 @@ import { findUser } from "@/lib/users";
 // login is kept in a signed cookie (JWT), made with AUTH_SECRET
 export const { handlers, auth, signIn } = NextAuth({
   pages: { signIn: "/login" },
+  callbacks: {
+    // a fixed id per account, used to keep each user's files private
+    jwt({ token, account }) {
+      if (account) token.owner = `${account.provider}:${token.email}`;
+      return token;
+    },
+    session({ session, token }) {
+      session.user.id = String(token.owner ?? "");
+      return session;
+    },
+  },
   providers: [
     Google, // reads AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET from .env.local
     Credentials({

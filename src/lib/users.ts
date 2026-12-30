@@ -2,7 +2,7 @@ import pg from "pg";
 import { checkPassword, hashPassword } from "./password";
 
 // needs write access, so not the read-only user. $1, $2 stop SQL injection
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
 export async function findUser(email: string, password: string) {
   const { rows } = await pool.query("SELECT id, email, password_hash FROM app.users WHERE email = $1", [email]);

@@ -16,7 +16,7 @@ export async function generateSql(question: string, schema: string, failed?: Fai
   const prompt = `You write PostgreSQL queries.
 Schema:
 ${schema}
-Notes: orders.status is 'delivered' or 'cancelled'. Sales = quantity * unit_price of delivered orders.
+${schema.startsWith("my_data") ? "" : "Notes: orders.status is 'delivered' or 'cancelled'. Sales = quantity * unit_price of delivered orders."}
 For monthly results, return the month as text: to_char(order_date, 'YYYY-MM').
 Write one SELECT query for the question. Explain it in one simple sentence.
 If the schema cannot answer it, or it asks to change data, return an empty sql and say why.

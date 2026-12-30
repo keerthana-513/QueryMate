@@ -5,6 +5,7 @@ import { load, save, toggle } from "@/lib/store";
 import Chart from "./chart";
 import Insight from "./insight";
 import Schema from "./schema";
+import Upload from "./upload";
 import result from "../../../eval/result.json";
 
 type Answer = {
@@ -20,7 +21,7 @@ type Answer = {
 };
 
 const samples = ["Top 5 customers", "Monthly sales", "Sales by city"];
-const sections = ["Ask", "History", "Schema", "Eval", "About"];
+const sections = ["Ask", "Upload", "History", "Schema", "Eval", "About"];
 
 function downloadCsv(columns: string[], rows: unknown[][]) {
   // quote every cell so commas inside values don't break columns
@@ -41,6 +42,7 @@ export default function Dashboard() {
   const [history, setHistory] = useState<string[]>([]);
   const [previous, setPrevious] = useState<{ question: string; sql: string } | null>(null);
   const [view, setView] = useState("Ask"); // which sidebar section is open
+  const [mine, setMine] = useState(false); // ask about my CSV instead of demo data
   const [favourites, setFavourites] = useState<string[]>([]);
   const [times, setTimes] = useState<number[]>([]); // seconds per query
 
@@ -64,7 +66,7 @@ export default function Dashboard() {
     setAnswer(null);
     const start = Date.now();
     try {
-      const res = await fetch("/api/ask", { method: "POST", body: JSON.stringify({ question: text, previous }) });
+      const res = await fetch("/api/ask", { method: "POST", body: JSON.stringify({ question: text, previous, mine }) });
       const data: Answer = await res.json();
       setAnswer(data);
       // remember only questions that worked
@@ -107,6 +109,11 @@ export default function Dashboard() {
 
         <section id="ask" className="card space-y-3">
           <b>Ask</b>
+          <label className="flex items-center gap-2 text-sm">
+            {/* switching data starts a new topic */}
+            <input type="checkbox" checked={mine} onChange={(e) => { setMine(e.target.checked); setPrevious(null); }} />
+            Use my CSV file
+          </label>
           <div className="flex gap-2">
             <input className="field" placeholder="Unga kelvi?" maxLength={500} value={question}
               onChange={(e) => setQuestion(e.target.value)}
@@ -120,7 +127,7 @@ export default function Dashboard() {
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            {samples.map((s) => (
+            {!mine && samples.map((s) => (
               <button key={s} className="btn" onClick={() => ask(s)} disabled={loading}>{s}</button>
             ))}
           </div>
@@ -208,6 +215,7 @@ export default function Dashboard() {
           </section>
         )}
         {view === "Schema" && <Schema />}
+        {view === "Upload" && <Upload />}
         {view === "Eval" && (
           <section className="card">
             <b>Eval</b>
