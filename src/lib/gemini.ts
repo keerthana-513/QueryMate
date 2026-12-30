@@ -1,0 +1,45 @@
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+
+export async function generateSql(question: string, schema: string) {
+  const prompt = `You write PostgreSQL queries.
+Schema:
+${schema}
+Notes: orders.status is 'delivered' or 'cancelled'. Sales = quantity * unit_price of delivered orders.
+Write one SELECT query for the question. Explain it in one simple sentence.
+If the schema cannot answer it, or it asks to change data, return an empty sql and say why.
+Question: ${question}`;
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        // force the reply to be JSON: { sql, explanation }
+        generationConfig: {
+          responseFormat: {
+            text: {
+              mimeType: "APPLICATION_JSON",
+              schema: {
+                type: "object",
+                properties: { sql: { type: "string" }, explanation: { type: "string" } },
+                required: ["sql", "explanation"],
+              },
+            },
+          },
+        },
+      }),
+    },
+  );
+
+  if (!res.ok) throw new Error(`Gemini error ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const data = await res.json();
+  return JSON.parse(data.candidates[0].content.parts[0].text) as {
+    sql: string;
+    explanation: string;
+  };
+}
