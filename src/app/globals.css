@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-line: #262626;
+  --color-primary: #2563eb;
+  --font-sans: var(--font-inter), sans-serif;
+}
+
+body {
+  background: #000 radial-gradient(#262626 1px, transparent 1px) 0 0 / 32px 32px;
+  color: #fff;
+}
