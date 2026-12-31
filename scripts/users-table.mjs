@@ -18,6 +18,11 @@ await client.query(`CREATE TABLE IF NOT EXISTS app.uploads (
   columns JSONB NOT NULL,
   rows JSONB NOT NULL
 )`);
+await client.query(`CREATE TABLE IF NOT EXISTS app.usage (
+  owner TEXT PRIMARY KEY,
+  minute TIMESTAMPTZ NOT NULL,
+  calls INT NOT NULL
+)`);
 await client.end();
 
 if (!readFileSync(".env.local", "utf8").includes("AUTH_SECRET=")) {

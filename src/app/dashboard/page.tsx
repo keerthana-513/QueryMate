@@ -115,7 +115,7 @@ export default function Dashboard() {
             Use my CSV file
           </label>
           <div className="flex gap-2">
-            <input className="field" placeholder="Unga kelvi?" maxLength={500} value={question}
+            <input className="field" placeholder="Ask a question about your data" maxLength={500} value={question}
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && ask()} />
             <button className="btn border-primary bg-primary" onClick={() => ask()} disabled={loading}>Run</button>

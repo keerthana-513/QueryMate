@@ -1,3 +1,4 @@
+import { tooMany } from "@/lib/limit";
 import pg from "pg";
 import { auth } from "@/auth";
 import { getUpload } from "@/lib/uploads";
@@ -9,6 +10,9 @@ import { withRetry } from "@/lib/retry";
 export async function POST(request: Request) {
   let sql = "";
   try {
+    if (await tooMany(request)) {
+      return Response.json({ error: "Too many questions. Wait a minute and try again." }, { status: 429 });
+    }
     const { question, previous, mine } = await request.json();
     if (typeof question !== "string" || !question.trim() || question.length > 500) {
       return Response.json({ error: "Type a question (max 500 characters)." }, { status: 400 });
