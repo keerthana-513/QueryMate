@@ -14,14 +14,14 @@ Ask a question in plain English (or Tanglish) and get the SQL, a result table, a
 ```mermaid
 flowchart LR
   U[Browser] --> P[Next.js proxy: login check]
-  P --> A[/api/ask/]
+  P --> A["/api/ask"]
   A --> L[Rate limit]
   A --> G[Gemini API]
   G --> S[SQL guard]
   S --> R[(Neon Postgres: read-only user)]
   R -- error --> G
   R --> U
-  U --> I[/api/insight/] --> G
+  U --> I["/api/insight"] --> G
 ```
 
 ## Safety layers
