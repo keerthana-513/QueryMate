@@ -10,7 +10,7 @@
 body {
   background:
     radial-gradient(900px 500px at 50% -10%, rgb(255 255 255 / 0.09), transparent) fixed,
-    radial-gradient(#1f1f1f 1px, transparent 1px) 0 0 / 28px 28px #000;
+    radial-gradient(#3d3d3d 1px, transparent 1px) 0 0 / 28px 28px #000;
   color: #fff;
 }
 
@@ -45,3 +45,28 @@ aside { background: rgb(255 255 255 / 0.04); } /* dashboard sidebar */
 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes reveal { from { clip-path: inset(0 100% 0 0); } }
+
+/* non-stop motion */
+@media (prefers-reduced-motion: no-preference) {
+  body { animation: dots 2.5s linear infinite; }
+  .card, .glow { background-size: 250% 250%; animation: rise 0.6s ease-out backwards, sheen 4s ease-in-out infinite alternate; }
+  .glass { animation: float 3s ease-in-out infinite alternate; }
+  .arrow path:first-child { animation: march 0.6s linear infinite; }
+  .rounded-t { transform-origin: bottom; animation: beat 1.4s ease-in-out infinite alternate; }
+  .rounded-t:nth-child(even) { animation-delay: -0.7s; }
+  .waves path { transform-origin: center; animation: flow 5s ease-in-out infinite alternate; }
+  .waves path:nth-of-type(2) { animation-duration: 4s; animation-direction: alternate-reverse; }
+  .waves path:nth-of-type(3) { animation-duration: 3s; }
+  .bg-primary, .pill.bg-white { animation: pulse 1.8s ease-out infinite; }
+  h1 { background: linear-gradient(90deg, #fff 30%, #666 50%, #fff 70%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  main > h1 { animation: rise 0.6s ease-out backwards, shine 3s linear infinite; }
+}
+
+@keyframes dots { to { background-position: 0 0, 28px 28px; } }
+@keyframes sheen { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes float { from { transform: translateY(-10px); } to { transform: translateY(10px); box-shadow: 0 30px 60px rgb(255 255 255 / 0.18); } }
+@keyframes march { to { stroke-dashoffset: -13; } }
+@keyframes beat { to { transform: scaleY(0.45); } }
+@keyframes flow { from { transform: scale(1.2) translate(-7%, 0); } to { transform: scale(1.2, 1.45) translate(7%, -4%); } }
+@keyframes pulse { from { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.6); } to { box-shadow: 0 0 0 14px rgb(255 255 255 / 0); } }
+@keyframes shine { to { background-position: -200% 0; } }
