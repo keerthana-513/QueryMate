@@ -24,7 +24,6 @@ const cookie = cookies(login);
 let pass = 0;
 const failed = [];
 for (const [question, sql] of questions) {
-  const expected = (await client.query({ text: sql, rowMode: "array" })).rows;
   const res = await fetch("http://localhost:3000/api/ask", { method: "POST", headers: { cookie }, body: JSON.stringify({ question }) });
   const answer = await res.json();
 
@@ -34,7 +33,13 @@ for (const [question, sql] of questions) {
     throw new Error("API error, check the dev server terminal. Score not saved.");
   }
 
-  const ok = res.ok && !!answer.rows && sameResult(expected, answer.rows);
+  let ok;
+  if (sql === "refuse") ok = res.status === 400; // blocked, or the model said no
+  else if (sql === "clarify") ok = !!answer.clarify;
+  else {
+    const expected = (await client.query({ text: sql, rowMode: "array" })).rows;
+    ok = res.ok && !!answer.rows && sameResult(expected, answer.rows);
+  }
   if (ok) pass++;
   else failed.push({ question, sql: answer.sql ?? "" });
   console.log(ok ? "PASS" : "FAIL", question);

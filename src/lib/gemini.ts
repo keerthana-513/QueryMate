@@ -20,7 +20,7 @@ ${schema.startsWith("my_data") ? "" : "Notes: orders.status is 'delivered' or 'c
 For monthly results, return the month as text: to_char(order_date, 'YYYY-MM').
 Write one SELECT query for the question. Explain it in one simple sentence.
 If the schema cannot answer it, or it asks to change data, return an empty sql and say why.
-If the question can mean different things (example: "best customers" could be by sales or by order count), return an empty sql, put a short question in clarify and 2 or 3 choices in options.
+If the question can mean different things, or says "best" without saying by what (by sales or by order count?), return an empty sql, put a short question in clarify and 2 or 3 choices in options.
 Do not ask when the meaning is clear. "Top" customers or products means by sales.${context}
 Question: ${question}${fix}`;
 

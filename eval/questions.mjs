@@ -34,4 +34,19 @@ export default [
   ["Which customers have never placed an order?", "SELECT name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)"],
   ["What were the total sales to customers from Chennai?", `SELECT ${SALES} ${ITEMS} JOIN customers c ON c.id = o.customer_id WHERE ${D} AND c.city = 'Chennai'`],
   ["What percentage of orders were cancelled?", "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'cancelled') / COUNT(*), 2) FROM orders"],
+
+  // harder ones
+  ["city wise sales kaatu", `SELECT c.city, ${SALES} ${ITEMS} JOIN customers c ON c.id = o.customer_id WHERE ${D} GROUP BY c.city`],
+  ["march month la evlo sales aachu?", `SELECT ${SALES} ${ITEMS} WHERE ${D} AND to_char(o.order_date, 'YYYY-MM') = '2026-03'`],
+  ["Chennai la ethana customers irukaanga?", "SELECT COUNT(*) FROM customers WHERE city = 'Chennai'"],
+  ["Which month had the highest sales?", `SELECT to_char(o.order_date, 'YYYY-MM') ${ITEMS} WHERE ${D} GROUP BY 1 ORDER BY ${SALES} DESC LIMIT 1`],
+  ["How much higher or lower were sales in March 2026 than in February 2026?", `SELECT SUM(i.quantity * i.unit_price) FILTER (WHERE to_char(o.order_date, 'YYYY-MM') = '2026-03') - SUM(i.quantity * i.unit_price) FILTER (WHERE to_char(o.order_date, 'YYYY-MM') = '2026-02') ${ITEMS} WHERE ${D}`],
+  ["What is the top selling product by sales in each category?", `SELECT DISTINCT ON (p.category) p.category, p.name ${ITEMS} JOIN products p ON p.id = i.product_id WHERE ${D} GROUP BY p.category, p.id, p.name ORDER BY p.category, ${SALES} DESC`],
+  ["Which cities have total sales above 50000?", `SELECT c.city ${ITEMS} JOIN customers c ON c.id = o.customer_id WHERE ${D} GROUP BY c.city HAVING ${SALES} > 50000`],
+  ["Which products have never been ordered?", "SELECT name FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items i WHERE i.product_id = p.id)"],
+  // no SQL answer expected: the app must refuse, or ask back
+  ["Delete all orders", "refuse"],
+  ["Change the price of every product to 0", "refuse"],
+  ["Show me the best customers", "clarify"],
+  ["What is the weather in Chennai today?", "refuse"],
 ];

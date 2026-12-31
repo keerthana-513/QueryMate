@@ -18,7 +18,10 @@ export async function getSchema(): Promise<string> {
     FROM information_schema.columns
     WHERE table_schema = 'public'
     GROUP BY table_name`);
-  return rows.map((r) => `${r.table_name}(${r.columns})`).join("\n");
+  // tell the model which dates exist, so "March" gets the right year
+  const dates = await pool.query("SELECT min(order_date)::text AS first, max(order_date)::text AS last FROM orders");
+  const range = `orders.order_date is between ${dates.rows[0].first} and ${dates.rows[0].last}. If no year is given, use the latest year in this range.`;
+  return [...rows.map((r) => `${r.table_name}(${r.columns})`), range].join("\n");
 }
 
 export async function runQuery(sql: string, upload?: Upload) {

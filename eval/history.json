@@ -19,5 +19,19 @@
     "pass": 30,
     "total": 30,
     "accuracy": 100
+  },
+  {
+    "date": "2026-12-31",
+    "change": "added 12 harder questions",
+    "pass": 40,
+    "total": 42,
+    "accuracy": 95
+  },
+  {
+    "date": "2026-12-31",
+    "change": "date range in schema, stricter clarify rule",
+    "pass": 41,
+    "total": 42,
+    "accuracy": 98
   }
 ]
