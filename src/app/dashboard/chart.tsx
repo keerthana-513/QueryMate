@@ -11,7 +11,7 @@ export default function Chart({ columns, rows }: { columns: string[]; rows: unkn
     <>
       <XAxis dataKey="name" stroke="#fff" fontSize={12} interval={0} angle={-35} textAnchor="end" height={70} />
       <YAxis stroke="#fff" fontSize={12} />
-      <Tooltip contentStyle={{ background: "#000", borderColor: "#262626" }} cursor={{ fill: "#161616" }} />
+      <Tooltip contentStyle={{ background: "#000", borderColor: "#333" }} cursor={{ fill: "#161616" }} />
     </>
   );
 
@@ -21,12 +21,12 @@ export default function Chart({ columns, rows }: { columns: string[]; rows: unkn
         {chart.type === "line" ? (
           <LineChart data={chart.data}>
             {common}
-            <Line dataKey="value" name={chart.label} stroke="#3b82f6" strokeWidth={2} />
+            <Line dataKey="value" name={chart.label} stroke="#ffffff" strokeWidth={2} />
           </LineChart>
         ) : (
           <BarChart data={chart.data}>
             {common}
-            <Bar dataKey="value" name={chart.label} fill="#3b82f6" />
+            <Bar dataKey="value" name={chart.label} fill="#ffffff" />
           </BarChart>
         )}
       </ResponsiveContainer>
