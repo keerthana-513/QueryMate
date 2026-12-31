@@ -8,6 +8,7 @@ import Insight from "./insight";
 import Mic from "./mic";
 import Schema from "./schema";
 import Upload from "./upload";
+import runs from "../../../eval/history.json";
 import result from "../../../eval/result.json";
 
 type Answer = {
@@ -225,6 +226,23 @@ export default function Dashboard() {
             <b>Eval</b>
             <p>Test questions: {result.total ?? "--"}</p>
             <p><span className="text-[#4ade80]">Pass: {result.pass ?? "--"}</span> <span className="text-[#f87171]">Fail: {result.fail ?? "--"}</span></p>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr><th className="p-2">Date</th><th className="p-2">Change</th><th className="p-2">Passed</th><th className="p-2">Accuracy</th></tr>
+                </thead>
+                <tbody>
+                  {runs.map((run, i) => (
+                    <tr key={i} className="border-t border-line">
+                      <td className="p-2">{run.date}</td>
+                      <td className="p-2">{run.change}</td>
+                      <td className="p-2">{run.pass}/{run.total}</td>
+                      <td className="p-2">{run.accuracy}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         )}
         {view === "About" && (

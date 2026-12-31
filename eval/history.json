@@ -1,0 +1,23 @@
+[
+  {
+    "date": "2026-12-30",
+    "change": "first run",
+    "pass": 29,
+    "total": 30,
+    "accuracy": 97
+  },
+  {
+    "date": "2026-12-30",
+    "change": "return months as YYYY-MM",
+    "pass": 30,
+    "total": 30,
+    "accuracy": 100
+  },
+  {
+    "date": "2026-12-31",
+    "change": "after clarify, follow-up and CSV changes",
+    "pass": 30,
+    "total": 30,
+    "accuracy": 100
+  }
+]

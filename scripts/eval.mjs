@@ -1,5 +1,6 @@
-// run "npm run dev" first, then "npm run eval" in a second terminal
-import { writeFileSync } from "node:fs";
+// run "npm run dev" first, then in a second terminal:
+// npm run eval -- "what I changed in the prompt"
+import { readFileSync, writeFileSync } from "node:fs";
 import pg from "pg";
 import questions from "../eval/questions.mjs";
 import { sameResult } from "../eval/compare.mjs";
@@ -28,7 +29,7 @@ for (const [question, sql] of questions) {
   const answer = await res.json();
 
   // 500 without SQL = API problem (like rate limit), not a wrong answer
-  if (res.status === 500 && !answer.sql) {
+  if (res.status === 429 || (res.status === 500 && !answer.sql)) {
     await client.end();
     throw new Error("API error, check the dev server terminal. Score not saved.");
   }
@@ -44,4 +45,9 @@ await client.end();
 const total = questions.length;
 const accuracy = Math.round((pass / total) * 100);
 writeFileSync("eval/result.json", JSON.stringify({ total, pass, fail: total - pass, accuracy, failed }, null, 2));
+// keep every run, to compare accuracy before and after a prompt change
+const history = JSON.parse(readFileSync("eval/history.json", "utf8"));
+const date = new Date().toISOString().slice(0, 10);
+history.push({ date, change: process.argv[2] ?? "no note", pass, total, accuracy });
+writeFileSync("eval/history.json", JSON.stringify(history, null, 2));
 console.log(`Accuracy: ${pass}/${total} = ${accuracy}%`);
