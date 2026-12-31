@@ -10,4 +10,4 @@ export const proxy = auth((request) => {
   return NextResponse.redirect(new URL("/login", request.url));
 });
 
-export const config = { matcher: ["/dashboard", "/api/ask", "/api/insight", "/api/schema", "/api/upload"] };
+export const config = { matcher: ["/dashboard", "/api/ask", "/api/insight", "/api/schema", "/api/upload", "/api/feedback"] };

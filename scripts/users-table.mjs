@@ -23,6 +23,14 @@ await client.query(`CREATE TABLE IF NOT EXISTS app.usage (
   minute TIMESTAMPTZ NOT NULL,
   calls INT NOT NULL
 )`);
+await client.query(`CREATE TABLE IF NOT EXISTS app.feedback (
+  id SERIAL PRIMARY KEY,
+  owner TEXT NOT NULL,
+  question TEXT NOT NULL,
+  sql TEXT NOT NULL,
+  good BOOLEAN NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)`);
 await client.end();
 
 if (!readFileSync(".env.local", "utf8").includes("AUTH_SECRET=")) {

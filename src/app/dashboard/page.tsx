@@ -3,6 +3,7 @@ import { signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { load, save, toggle } from "@/lib/store";
 import Chart from "./chart";
+import Feedback from "./feedback";
 import Insight from "./insight";
 import Schema from "./schema";
 import Upload from "./upload";
@@ -161,6 +162,7 @@ export default function Dashboard() {
           )}
           {!!answer?.retries && <p className="text-sm">SQL fixed after {answer.retries} retry(s).</p>}
           {rows.length > 0 && <Insight question={history[0]} columns={columns} rows={rows} />}
+          {answer?.sql && !answer.error && <Feedback question={history[0]} sql={answer.sql} />}
         </section>
 
         <div className="grid gap-3 lg:grid-cols-2">
