@@ -5,6 +5,7 @@ import { load, save, toggle } from "@/lib/store";
 import Chart from "./chart";
 import Feedback from "./feedback";
 import Insight from "./insight";
+import Mic from "./mic";
 import Schema from "./schema";
 import Upload from "./upload";
 import result from "../../../eval/result.json";
@@ -119,6 +120,7 @@ export default function Dashboard() {
             <input className="field" placeholder="Ask a question about your data" maxLength={500} value={question}
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && ask()} />
+            <Mic onText={setQuestion} />
             <button className="btn border-primary bg-primary" onClick={() => ask()} disabled={loading}>Run</button>
           </div>
           {previous && (
